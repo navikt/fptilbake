@@ -51,6 +51,11 @@
   "AZURE_REPLY_URL" :  "https://k9.intern.nav.no/k9/tilbake/cb",
   "AZURE_IAC_RULES": [
     {
+      "app": "k9-sak-web",
+      "namespace": "k9saksbehandling",
+      "cluster": "prod-gcp"
+    },
+    {
       "app": "k9-sak",
       "namespace": "k9saksbehandling",
       "cluster": "prod-fss"
