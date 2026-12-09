@@ -27,7 +27,7 @@ public class ProsessTaskIverksett {
     }
 
     public void opprettIverksettingstasker(Behandling behandling, boolean sendVedtaksbrev) {
-        var taskGruppe = new ProsessTaskGruppe();
+        var taskGruppe = ProsessTaskGruppe.forKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         taskGruppe.addNesteSekvensiell(ProsessTaskData.forProsessTask(SendVedtakTilOppdragsystemetTask.class));
         if (sendVedtaksbrev) {
             opprettVedtaksbrevProsessTask(taskGruppe);

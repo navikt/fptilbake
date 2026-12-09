@@ -52,23 +52,21 @@ class GjenopptaBehandlingTjenesteTest {
 
     @Test
     void skal_lage_prosess_task_behandling() {
-        final String gruppe = "66";
 
         Behandling behandling = lagBehandling();
         InternalManipulerBehandling.forceOppdaterBehandlingSteg(behandling, BehandlingStegType.VARSEL, BehandlingStegStatus.VENTER,
             BehandlingStegStatus.VENTER);
 
-        final Long fagsakId = behandling.getFagsakId();
         final Long behandlingId = behandling.getId();
 
         List<ProsessTaskData> faktiskProsesstaskDataliste = new ArrayList<>();
-        prosessTaskCapture(gruppe, faktiskProsesstaskDataliste);
+        prosessTaskCapture(faktiskProsesstaskDataliste);
 
         gjenopptaBehandlingTjeneste.fortsettBehandling(behandlingId);
 
         assertThat(faktiskProsesstaskDataliste).hasSize(1);
 
-        ProsessTaskData prosessTaskData = faktiskProsesstaskDataliste.get(0);
+        ProsessTaskData prosessTaskData = faktiskProsesstaskDataliste.getFirst();
         assertThat(prosessTaskData.getSaksnummer()).isEqualTo(behandling.getSaksnummer().getVerdi());
         assertThat(prosessTaskData.getBehandlingIdAsLong()).isEqualTo(behandlingId);
     }
@@ -86,13 +84,12 @@ class GjenopptaBehandlingTjenesteTest {
         assertThat(behandling.isBehandlingPåVent()).isTrue();
         var historikkinnslag2List = repositoryProvider.getHistorikkinnslagRepository().hent(behandlingId);
         assertThat(historikkinnslag2List).hasSize(1);
-        assertThat(historikkinnslag2List.get(0).getTittel()).isEqualTo("Behandlingen er gjenopptatt");
-        assertThat(historikkinnslag2List.get(0).getAktør()).isEqualTo(HistorikkAktør.SAKSBEHANDLER);
+        assertThat(historikkinnslag2List.getFirst().getTittel()).isEqualTo("Behandlingen er gjenopptatt");
+        assertThat(historikkinnslag2List.getFirst().getAktør()).isEqualTo(HistorikkAktør.SAKSBEHANDLER);
     }
 
     @Test
     void skal_lage_prosess_tasks_for_behandlinger_som_skal_gjenopptas() {
-        final String gruppe = "55";
 
         Behandling behandling1 = lagBehandling();
         InternalManipulerBehandling.forceOppdaterBehandlingSteg(behandling1, BehandlingStegType.VARSEL, BehandlingStegStatus.VENTER,
@@ -105,10 +102,10 @@ class GjenopptaBehandlingTjenesteTest {
         Long behandlingId2 = behandling2.getId();
 
         List<ProsessTaskData> faktiskeProsessTaskDataListe = new ArrayList<>();
-        prosessTaskCapture(gruppe, faktiskeProsessTaskDataListe);
+        prosessTaskCapture(faktiskeProsessTaskDataListe);
 
         // Act
-        final String faktiskGruppe = gjenopptaBehandlingTjeneste.automatiskGjenopptaBehandlinger();
+        gjenopptaBehandlingTjeneste.automatiskGjenopptaBehandlinger();
 
         assertThat(faktiskeProsessTaskDataListe).hasSize(2);
         ProsessTaskData prosessTaskData1 = faktiskeProsessTaskDataListe.get(0);
@@ -123,7 +120,6 @@ class GjenopptaBehandlingTjenesteTest {
 
     @Test
     void skal_lage_prosess_tasks_for_behandlinger_med_aktiv_kravgrunnlag_som_skal_gjenopptas() {
-        final String gruppe = "56";
         ScenarioSimple scenario = ScenarioSimple.simple();
         scenario.medBehandlingType(BehandlingType.TILBAKEKREVING);
         scenario.leggTilAksjonspunkt(AksjonspunktDefinisjon.VENT_PÅ_BRUKERTILBAKEMELDING, BehandlingStegType.VARSEL);
@@ -135,7 +131,7 @@ class GjenopptaBehandlingTjenesteTest {
             BehandlingStegStatus.VENTER);
 
         List<ProsessTaskData> faktiskeProsessTaskDataListe = new ArrayList<>();
-        prosessTaskCapture(gruppe, faktiskeProsessTaskDataListe);
+        prosessTaskCapture(faktiskeProsessTaskDataListe);
 
         gjenopptaBehandlingTjeneste.automatiskGjenopptaBehandlinger();
         assertThat(faktiskeProsessTaskDataListe).hasSize(1);
@@ -143,7 +139,6 @@ class GjenopptaBehandlingTjenesteTest {
 
     @Test
     void skal_ikke_lage_prosess_tasks_for_behandlinger_med_sperret_kravgrunnlag_som_skal_gjenopptas() {
-        final String gruppe = "56";
         ScenarioSimple scenario = ScenarioSimple.simple();
         scenario.medBehandlingType(BehandlingType.TILBAKEKREVING);
         scenario.leggTilAksjonspunkt(AksjonspunktDefinisjon.VENT_PÅ_BRUKERTILBAKEMELDING, BehandlingStegType.VARSEL);
@@ -156,10 +151,10 @@ class GjenopptaBehandlingTjenesteTest {
         repositoryProvider.getGrunnlagRepository().sperrGrunnlag(behandling.getId());
 
         List<ProsessTaskData> faktiskeProsessTaskDataListe = new ArrayList<>();
-        prosessTaskCapture(gruppe, faktiskeProsessTaskDataListe);
+        prosessTaskCapture(faktiskeProsessTaskDataListe);
 
         gjenopptaBehandlingTjeneste.automatiskGjenopptaBehandlinger();
-        assertThat(faktiskeProsessTaskDataListe).hasSize(0);
+        assertThat(faktiskeProsessTaskDataListe).isEmpty();
     }
 
     private Behandling lagBehandling() {
@@ -174,12 +169,9 @@ class GjenopptaBehandlingTjenesteTest {
         return behandling;
     }
 
-    private void prosessTaskCapture(String gruppe, List<ProsessTaskData> faktiskeProsessTaskDataListe) {
+    private void prosessTaskCapture(List<ProsessTaskData> faktiskeProsessTaskDataListe) {
         doAnswer((Answer<Void>) invocation -> {
             ProsessTaskData data = (ProsessTaskData) invocation.getArguments()[0];
-            if (data.getGruppe() == null) {
-                data.setGruppe(gruppe);
-            }
             faktiskeProsessTaskDataListe.add(data);
             return null;
         }).when(mockTaskTjeneste).lagre(any(ProsessTaskData.class));

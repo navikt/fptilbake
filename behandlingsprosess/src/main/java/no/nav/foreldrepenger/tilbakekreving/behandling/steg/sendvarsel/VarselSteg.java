@@ -31,7 +31,6 @@ import no.nav.foreldrepenger.tilbakekreving.dokumentbestilling.varsel.SendVarsel
 import no.nav.foreldrepenger.tilbakekreving.felles.Frister;
 import no.nav.foreldrepenger.tilbakekreving.varselrespons.VarselresponsTjeneste;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
-import no.nav.vedtak.felles.prosesstask.api.ProsessTaskGruppe;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
 
 
@@ -98,18 +97,12 @@ public class VarselSteg implements BehandlingSteg {
     }
 
     private void opprettSendVarselTask(Behandling behandling) {
-        ProsessTaskGruppe taskGruppe = new ProsessTaskGruppe();
-
-        sendVarsel(behandling, taskGruppe);
-
-        taskTjeneste.lagre(taskGruppe);
-    }
-
-    private void sendVarsel(Behandling behandling, ProsessTaskGruppe taskGruppe) {
         ProsessTaskData sendVarselbrev = ProsessTaskData.forProsessTask(SendVarselbrevTask.class);
         sendVarselbrev.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
+        sendVarselbrev.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         sendVarselbrev.setProperty(TaskProperties.BESTILLING_UUID, UUID.randomUUID().toString()); // Brukes som eksternReferanseId ved journalføring av brev
-        taskGruppe.addNesteSekvensiell(sendVarselbrev);
+
+        taskTjeneste.lagre(sendVarselbrev);
     }
 
     private boolean sjekkTilbakekrevingOpprettetUtenVarsel(Long behandlingId) {

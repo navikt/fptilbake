@@ -26,7 +26,6 @@ class BehandlingsprosessApplikasjonTjenesteTest {
     private final Behandling behandling;
 
     BehandlingsprosessApplikasjonTjenesteTest() {
-        this.taskData.setGruppe(GRUPPE_1);
         this.behandling = ScenarioSimple.simple().lagMocked();
     }
 
@@ -77,7 +76,7 @@ class BehandlingsprosessApplikasjonTjenesteTest {
 
     @Test
     void skal_kaste_exception_når_task_neste_kjøring_er_utsatt() {
-        taskData.medNesteKjøringEtter(LocalDateTime.now().plusHours(1));
+        taskData.setNesteKjøringEtter(LocalDateTime.now().plusHours(1));
 
         BehandlingsprosessApplikasjonTjenesteImpl sut = initSut(GRUPPE_1, taskData);
         Optional<AsyncPollingStatus> status = sut.sjekkProsessTaskPågårForBehandling(behandling, GRUPPE_1);

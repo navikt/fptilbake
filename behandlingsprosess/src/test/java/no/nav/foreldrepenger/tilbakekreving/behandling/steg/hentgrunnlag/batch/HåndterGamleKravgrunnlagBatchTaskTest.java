@@ -22,14 +22,13 @@ import java.util.Objects;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.FlushModeType;
 
-import no.nav.foreldrepenger.tilbakekreving.behandling.task.TaskProperties;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 
+import no.nav.foreldrepenger.tilbakekreving.behandling.task.TaskProperties;
 import no.nav.foreldrepenger.tilbakekreving.dbstoette.JpaExtension;
 import no.nav.foreldrepenger.tilbakekreving.felles.Helligdager;
 import no.nav.foreldrepenger.tilbakekreving.økonomixml.ØkonomiMottattXmlRepository;
@@ -82,10 +81,9 @@ class HåndterGamleKravgrunnlagBatchTaskTest {
             verify(taskTjeneste, times(1)).lagre(captor.capture());
             var prosessTasker = captor.getAllValues();
             assertThat(prosessTasker).isNotEmpty().hasSize(1);
-            ProsessTaskData prosessTaskData = prosessTasker.get(0);
+            ProsessTaskData prosessTaskData = prosessTasker.getFirst();
             assertThat(prosessTaskData.taskType()).isEqualTo(TaskType.forProsessTask(HåndterGamleKravgrunnlagTask.class));
             assertThat(prosessTaskData.getPropertyValue(TaskProperties.PROPERTY_MOTTATT_XML_ID)).isEqualTo(String.valueOf(mottattXmlId));
-            assertThat(prosessTaskData.getGruppe()).contains("gammel-kravgrunnlag");
         }
     }
 

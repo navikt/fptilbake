@@ -122,6 +122,7 @@ public class DokumentBehandlingTjeneste {
         sendVarselbrev.setProperty(TaskProperties.BESTILLING_UUID, UUID.randomUUID().toString()); // Brukes som eksternReferanseId ved journalføring av brev
         sendVarselbrev.setPayload(fritekst);
         sendVarselbrev.setBehandling(behandling.getSaksnummer().getVerdi(), behandlingId);
+        sendVarselbrev.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         taskTjeneste.lagre(sendVarselbrev);
     }
 
@@ -135,6 +136,7 @@ public class DokumentBehandlingTjeneste {
         sendInnhentDokumentasjonBrev.setProperty(TaskProperties.BESTILLING_UUID, UUID.randomUUID().toString()); // Brukes som eksternReferanseId ved journalføring av brev
         sendInnhentDokumentasjonBrev.setPayload(fritekst);
         sendInnhentDokumentasjonBrev.setBehandling(behandling.getSaksnummer().getVerdi(), behandlingId);
+        sendInnhentDokumentasjonBrev.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         taskTjeneste.lagre(sendInnhentDokumentasjonBrev);
     }
 }

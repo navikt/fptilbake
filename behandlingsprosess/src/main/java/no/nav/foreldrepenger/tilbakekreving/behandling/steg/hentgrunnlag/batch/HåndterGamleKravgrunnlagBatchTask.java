@@ -73,17 +73,15 @@ public class HåndterGamleKravgrunnlagBatchTask implements ProsessTaskHandler {
                 LOG.info("Det finnes ingen gammel kravgrunnlag før {}", bestemtDato);
             } else {
                 LOG.info("Det finnes {} gamle kravgrunnlag før {}", alleGamleKravgrunnlag.size(), bestemtDato);
-                lagProsessTask(batchRun, alleGamleKravgrunnlag);
+                lagProsessTask(alleGamleKravgrunnlag);
             }
         }
     }
 
-    private void lagProsessTask(String batchRun, List<Long> alleGamleKravgrunnlag) {
-        var gruppe = "gammel-kravgrunnlag" + batchRun;
+    private void lagProsessTask(List<Long> alleGamleKravgrunnlag) {
         for (var mottattXmlId : alleGamleKravgrunnlag) {
             var prosessTaskData = ProsessTaskData.forProsessTask(HåndterGamleKravgrunnlagTask.class);
             prosessTaskData.setProperty(TaskProperties.PROPERTY_MOTTATT_XML_ID, String.valueOf(mottattXmlId));
-            prosessTaskData.setGruppe(gruppe);
             taskTjeneste.lagre(prosessTaskData);
         }
     }

@@ -65,7 +65,7 @@ public class ProsesseringAsynkTjeneste {
         var tom = now.plusMinutes(10); // kun det som forventes kjørt om kort tid.
 
         if (gruppe != null) {
-            var aktuelle = taskTjeneste.finnUferdigForGruppe(gruppe).stream()
+            var aktuelle = taskTjeneste.finnAktiveForGruppe(gruppe).stream()
                     .filter(t -> Objects.equals(t.getSaksnummer(), saksnummer.getVerdi()))
                     .filter(t -> behandlingId == null || Objects.equals(t.getBehandlingIdAsLong(), behandlingId))
                     .filter(t -> t.getNesteKjøringEtter() == null || (t.getNesteKjøringEtter().isAfter(fom) && t.getNesteKjøringEtter().isBefore(tom)))
@@ -75,7 +75,7 @@ public class ProsesseringAsynkTjeneste {
             }
         }
 
-        return taskTjeneste.finnAktive(saksnummer.getVerdi()).stream()
+        return taskTjeneste.finnAktiveKorrelerte(saksnummer.getVerdi()).stream()
                 .filter(t -> behandlingId == null || Objects.equals(t.getBehandlingIdAsLong(), behandlingId))
                 .filter(t -> t.getNesteKjøringEtter() == null || (t.getNesteKjøringEtter().isAfter(fom) && t.getNesteKjøringEtter().isBefore(tom)))
                 .toList();
@@ -89,6 +89,7 @@ public class ProsesseringAsynkTjeneste {
     public String asynkProsesserBehandling(Behandling behandling) {
         ProsessTaskData taskData = ProsessTaskData.forProsessTask(FortsettBehandlingTask.class);
         taskData.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
+        taskData.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         return taskTjeneste.lagre(taskData);
     }
 

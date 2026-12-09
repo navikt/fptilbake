@@ -69,19 +69,15 @@ public class AutomatiskSaksbehandlingBatchTask implements ProsessTaskHandler {
                 .filter(this::lavFeilutbetalingSomHarVentetKanBehandlesAutomatisk)
                 .toList();
             LOG.info("Det finnes {} behandlinger som er klar for automatisk saksbehandling", opprettTaskForBehandlinger.size());
-            opprettTaskForBehandlinger.forEach(behandling -> opprettAutomatiskSaksbehandlingProsessTask(batchRun, behandling));
+            opprettTaskForBehandlinger.forEach(this::opprettAutomatiskSaksbehandlingProsessTask);
         }
     }
 
-    private void opprettAutomatiskSaksbehandlingProsessTask(String batchRun, Behandling behandling) {
+    private void opprettAutomatiskSaksbehandlingProsessTask(Behandling behandling) {
         ProsessTaskData prosessTaskData = ProsessTaskData.forProsessTask(AutomatiskSaksbehandlingProsessTask.class);
         prosessTaskData.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
-        prosessTaskData.setGruppe(getGruppeNavn(batchRun));
+        prosessTaskData.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         taskTjeneste.lagre(prosessTaskData);
-    }
-
-    private String getGruppeNavn(String batchRun) {
-        return batchRun.substring(batchRun.indexOf(EXECUTION_ID_SEPARATOR.charAt(0)) + 1);
     }
 
 

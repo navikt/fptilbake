@@ -54,6 +54,7 @@ public class GjenopptaBehandlingMedGrunnlagTjeneste {
     private void opprettFortsettBehandlingTask(Behandling behandling) {
         ProsessTaskData prosessTaskData = ProsessTaskData.forProsessTask(FortsettBehandlingTask.class);
         prosessTaskData.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
+        prosessTaskData.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         prosessTaskData.setPrioritet(3);
         prosessTaskData.setProperty(FortsettBehandlingTask.GJENOPPTA_STEG, behandling.getAktivtBehandlingSteg().getKode());
 
