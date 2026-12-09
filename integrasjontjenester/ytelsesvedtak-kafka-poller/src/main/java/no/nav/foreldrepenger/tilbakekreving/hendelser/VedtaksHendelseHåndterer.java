@@ -116,6 +116,7 @@ public class VedtaksHendelseHåndterer implements KafkaMessageHandler.KafkaStrin
         td.setAktørId(melding.getAktør().getVerdi());
         td.setProperty(EKSTERN_BEHANDLING_UUID, melding.getVedtakReferanse());
         td.setSaksnummer(melding.getSaksnummer());
+        td.setKorrelertGruppeRekkefølge(melding.getSaksnummer());
         td.setProperty(FAGSAK_YTELSE_TYPE, YTELSE_TYPE_MAP.get(melding.getYtelse()).getKode());
         return td;
     }
