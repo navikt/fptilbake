@@ -72,7 +72,7 @@ public class BrevRestTjeneste {
     @Path("/bestill")
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(tags = "brev", description = "bestiller brev")
-    @BeskyttetRessurs(actionType = ActionType.READ, resourceType = ResourceType.FAGSAK, sporingslogg = false)
+    @BeskyttetRessurs(actionType = ActionType.CREATE, resourceType = ResourceType.FAGSAK, sporingslogg = true)
     public Response bestillBrev(@NotNull @Valid BestillBrevDto bestillBrevDto) {
         var malType = DokumentMalType.fraKode(bestillBrevDto.getBrevmalkode());
         var behandlingId = hentBehandlingId(bestillBrevDto.getBehandlingReferanse());
