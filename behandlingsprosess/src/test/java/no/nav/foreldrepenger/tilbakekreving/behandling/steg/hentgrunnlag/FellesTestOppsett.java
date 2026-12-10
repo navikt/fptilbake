@@ -52,7 +52,7 @@ import no.nav.foreldrepenger.tilbakekreving.grunnlag.SlettGrunnlagEventPublisere
 import no.nav.foreldrepenger.tilbakekreving.økonomixml.ØkonomiMottattXmlRepository;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
-import no.nav.vedtak.felles.prosesstask.api.TaskType;
+import no.nav.vedtak.felles.prosesstask.api.TaskAnnotering;
 
 @ExtendWith(JpaExtension.class)
 public abstract class FellesTestOppsett {
@@ -140,8 +140,8 @@ public abstract class FellesTestOppsett {
         return behandlingRepository.hentBehandling(behandlingId);
     }
 
-    public ProsessTaskData lagProsessTaskData(Long mottattXmlId, TaskType taskType) {
-        ProsessTaskData prosessTaskData = ProsessTaskData.forTaskType(taskType);
+    public ProsessTaskData lagProsessTaskData(Long mottattXmlId, TaskAnnotering taskType) {
+        ProsessTaskData prosessTaskData = ProsessTaskData.forTaskAnnotering(taskType);
         prosessTaskData.setProperty(TaskProperties.PROPERTY_MOTTATT_XML_ID, String.valueOf(mottattXmlId));
         return prosessTaskData;
     }

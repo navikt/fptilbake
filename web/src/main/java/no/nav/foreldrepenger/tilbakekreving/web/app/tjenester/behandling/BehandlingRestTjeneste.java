@@ -212,7 +212,7 @@ public class BehandlingRestTjeneste {
 
     Long doOpprettBehandling(Saksnummer saksnummer, UUID eksternUuid, FagsakYtelseType fagsakYtelseType, BehandlingType behandlingType) {
         var behandling = behandlingTjeneste.opprettKunBehandlingManuell(saksnummer, eksternUuid, fagsakYtelseType, behandlingType);
-        var taskGruppe = new ProsessTaskGruppe();
+        var taskGruppe = ProsessTaskGruppe.forKorrelertGruppeRekkefølge(saksnummer.getVerdi());
         ProsessTaskData taskDataFortsett = ProsessTaskData.forProsessTask(FortsettBehandlingTask.class);
         taskGruppe.addNesteSekvensiell(taskDataFortsett);
         ProsessTaskData taskDataFinn = ProsessTaskData.forProsessTask(FinnGrunnlagTask.class);

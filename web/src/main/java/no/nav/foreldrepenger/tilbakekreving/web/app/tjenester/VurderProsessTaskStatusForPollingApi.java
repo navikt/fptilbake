@@ -17,21 +17,23 @@ public class VurderProsessTaskStatusForPollingApi {
 
     private static final Logger LOG = LoggerFactory.getLogger(VurderProsessTaskStatusForPollingApi.class);
 
-    private Long entityId;
+    private final String loggReferanse;
 
     private static class ProsessTaskFeilmelder {
 
-        static TekniskException utsattKjøringAvProsessTask(String callId, Long entityId, String gruppe, Long taskId, ProsessTaskStatus taskStatus, LocalDateTime nesteKjøringEtter) {
-            return new TekniskException("FPT-193309", String.format("[%1$s]. Forespørsel på behandling [id=%2$s] som er utsatt i påvente av task [id=%4$s], Gruppe [%3$s] kjøres ikke før senere. Task status=%5$s, planlagt neste kjøring=%6$s", callId, entityId, gruppe, taskId, taskStatus, nesteKjøringEtter));
+        static TekniskException utsattKjøringAvProsessTask(String callId, String loggReferanse, String gruppe, Long taskId, ProsessTaskStatus taskStatus, LocalDateTime nesteKjøringEtter) {
+            var feilmelding = String.format("[%1$s]. Forespørsel på behandling [id=%2$s] som er utsatt i påvente av task [id=%4$s], Gruppe [%3$s] kjøres ikke før senere. Task status=%5$s, planlagt neste kjøring=%6$s", callId, loggReferanse, gruppe, taskId, taskStatus, nesteKjøringEtter);
+            return new TekniskException("FPT-193309", feilmelding);
         }
 
-        static TekniskException venterPåSvar(String callId, Long entityId, String gruppe, Long id, ProsessTaskStatus status) {
-            return new TekniskException("FPT-193310", String.format("[%1$s]. Forespørsel på behandling [id=%2$s] som venter på svar fra annet system (task [id=%4$s], gruppe [%3$s] kjøres ikke før det er mottatt). Task status=%5$s", callId, entityId, gruppe, id, status));
+        static TekniskException venterPåSvar(String callId, String loggReferanse, String gruppe, Long id, ProsessTaskStatus status) {
+            var feilmelding = String.format("[%1$s]. Forespørsel på behandling [id=%2$s] som venter på svar fra annet system (task [id=%4$s], gruppe [%3$s] kjøres ikke før det er mottatt). Task status=%5$s", callId, loggReferanse, gruppe, id, status);
+            return new TekniskException("FPT-193310", feilmelding);
         }
     }
 
-    public VurderProsessTaskStatusForPollingApi(Long entityId) {
-        this.entityId = entityId;
+    public VurderProsessTaskStatusForPollingApi(String loggReferanse) {
+        this.loggReferanse = loggReferanse;
     }
 
     public Optional<AsyncPollingStatus> sjekkStatusNesteProsessTask(String gruppe, Map<String, ProsessTaskData> nesteTask) {
@@ -42,22 +44,19 @@ public class VurderProsessTaskStatusForPollingApi {
 
         if (!nesteTask.isEmpty()) {
             Optional<ProsessTaskData> optTask = Optional.ofNullable(nesteTask.get(gruppe));
-            if (!optTask.isPresent()) {
+            if (optTask.isEmpty()) {
                 // plukker neste til å polle på
-                optTask = nesteTask.entrySet().stream()
-                        .map(Map.Entry::getValue)
-                        .findFirst();
+                optTask = nesteTask.values().stream().findFirst();
             }
 
             if (optTask.isPresent()) {
-                return sjekkStatus(maksTidFørNesteKjøring, optTask);
+                return sjekkStatus(maksTidFørNesteKjøring, optTask.get());
             }
         }
         return Optional.empty();
     }
 
-    private Optional<AsyncPollingStatus> sjekkStatus(LocalDateTime maksTidFørNesteKjøring, Optional<ProsessTaskData> optTask) {
-        ProsessTaskData task = optTask.get();
+    private Optional<AsyncPollingStatus> sjekkStatus(LocalDateTime maksTidFørNesteKjøring, ProsessTaskData task) {
         String gruppe = task.getGruppe();
         String callId = task.getPropertyValue("callId");
         ProsessTaskStatus taskStatus = task.getStatus();
@@ -66,20 +65,21 @@ public class VurderProsessTaskStatusForPollingApi {
         } else if (ProsessTaskStatus.VENTER_SVAR.equals(taskStatus)) {
             return ventPåSvar(gruppe, task, callId);
         } else {
-            // dekker SUSPENDERT, FEILET, VETO
+            // dekker FEILET
             return håndterFeil(gruppe, task, callId);
         }
     }
 
     private Optional<AsyncPollingStatus> håndterFeil(String gruppe, ProsessTaskData task, String callId) {
-        LOG.info(String.format("FPT-193308:[%1$s]. Forespørsel på behandling [id=%2$s] som ikke kan fortsette, Problemer med task gruppe [%3$s]. Siste prosesstask[id=%4$s] status=%5$s", callId, entityId, gruppe, task.getId(), task.getStatus()));
+        LOG.info("FPT-193308:[{}]. Forespørsel på fagsak [{}] som ikke kan fortsette, Problemer med task gruppe [{}]. Siste prosesstask[{}] status={}",
+            callId, loggReferanse, gruppe, task.getId(), task.getStatus());
 
         AsyncPollingStatus status = new AsyncPollingStatus(AsyncPollingStatus.Status.HALTED, null, task.getSisteFeil());
         return Optional.of(status); // fortsett å polle på gruppe, er ikke ferdig.
     }
 
     private Optional<AsyncPollingStatus> ventPåSvar(String gruppe, ProsessTaskData task, String callId) {
-        var feil = ProsessTaskFeilmelder.venterPåSvar(callId, entityId, gruppe, task.getId(), task.getStatus());
+        var feil = ProsessTaskFeilmelder.venterPåSvar(callId, loggReferanse, gruppe, task.getId(), task.getStatus());
         logInfo(feil);
 
         AsyncPollingStatus status = new AsyncPollingStatus(
@@ -106,7 +106,7 @@ public class VurderProsessTaskStatusForPollingApi {
             return Optional.of(status); // fortsett å polle på gruppe, er ikke ferdig.
         } else {
             var feil = ProsessTaskFeilmelder.utsattKjøringAvProsessTask(
-                    callId, entityId, gruppe, task.getId(), task.getStatus(), task.getNesteKjøringEtter());
+                    callId, loggReferanse, gruppe, task.getId(), task.getStatus(), task.getNesteKjøringEtter());
             logInfo(feil);
 
             AsyncPollingStatus status = new AsyncPollingStatus(

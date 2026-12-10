@@ -46,6 +46,7 @@ import no.nav.foreldrepenger.tilbakekreving.grunnlag.kodeverk.KravStatusKode;
 import no.nav.foreldrepenger.tilbakekreving.økonomixml.ØkonomiXmlMottatt;
 import no.nav.vedtak.exception.TekniskException;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
+import no.nav.vedtak.felles.prosesstask.api.TaskAnnotering;
 import no.nav.vedtak.felles.prosesstask.api.TaskType;
 
 class LesKravvedtakStatusTaskTest extends FellesTestOppsett {
@@ -61,8 +62,8 @@ class LesKravvedtakStatusTaskTest extends FellesTestOppsett {
     private Behandling behandling;
     private static final Henvisning HENVISNING = Henvisning.fraEksternBehandlingId(REFERANSE);
 
-    private static final TaskType LES_KRAV_GRUNNLAG_TASK = TaskType.forProsessTask(LesKravgrunnlagTask.class);
-    private static final TaskType LES_KRAV_STATUS_TASK = TaskType.forProsessTask(LesKravvedtakStatusTask.class);
+    private static final TaskAnnotering LES_KRAV_GRUNNLAG_TASK = TaskAnnotering.forProsessTask(LesKravgrunnlagTask.class);
+    private static final TaskAnnotering LES_KRAV_STATUS_TASK = TaskAnnotering.forProsessTask(LesKravvedtakStatusTask.class);
 
     @BeforeEach
     void setup() {

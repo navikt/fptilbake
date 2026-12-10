@@ -47,6 +47,6 @@ public class BehandlingsprosessApplikasjonTjenesteImpl implements Behandlingspro
         Long behandlingId = behandling.getId();
 
         Map<String, ProsessTaskData> nesteTask = prosesseringAsynkTjeneste.sjekkProsessTaskPågårForBehandling(behandling, gruppe);
-        return new VurderProsessTaskStatusForPollingApi(behandlingId).sjekkStatusNesteProsessTask(gruppe, nesteTask);
+        return new VurderProsessTaskStatusForPollingApi(behandlingId.toString()).sjekkStatusNesteProsessTask(gruppe, nesteTask);
     }
 }

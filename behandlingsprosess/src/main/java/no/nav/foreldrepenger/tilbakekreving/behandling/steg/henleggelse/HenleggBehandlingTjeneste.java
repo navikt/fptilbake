@@ -24,7 +24,6 @@ import no.nav.foreldrepenger.tilbakekreving.dokumentbestilling.henleggelse.SendH
 import no.nav.foreldrepenger.tilbakekreving.grunnlag.KravgrunnlagRepository;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
-import no.nav.vedtak.felles.prosesstask.api.TaskType;
 
 @ApplicationScoped
 public class HenleggBehandlingTjeneste {
@@ -109,7 +108,7 @@ public class HenleggBehandlingTjeneste {
     }
 
     private void sendHenleggelsesbrev(Behandling behandling, String fritekst) {
-        var henleggelseBrevTask = ProsessTaskData.forTaskType(TaskType.forProsessTask(SendHenleggelsesbrevTask.class));
+        var henleggelseBrevTask = ProsessTaskData.forProsessTask(SendHenleggelsesbrevTask.class);
         henleggelseBrevTask.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
         henleggelseBrevTask.setPayload(fritekst);
         henleggelseBrevTask.setProperty(TaskProperties.BESTILLING_UUID, UUID.randomUUID().toString()); // Brukes som eksternReferanseId ved journalføring av brev
