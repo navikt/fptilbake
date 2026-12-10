@@ -76,7 +76,8 @@ public class LosBehandlingDtoTjeneste {
             List.of(),
             null,
             utledBehandlingEgenskaper(behandling, kravgrunnlag431, tilbakeDto).stream().map(LokalBehandlingEgenskap::name).toList(),
-            tilbakeDto);
+            tilbakeDto,
+            behandling.getAnsvarligBeslutter());
     }
 
     public enum LokalBehandlingEgenskap {
