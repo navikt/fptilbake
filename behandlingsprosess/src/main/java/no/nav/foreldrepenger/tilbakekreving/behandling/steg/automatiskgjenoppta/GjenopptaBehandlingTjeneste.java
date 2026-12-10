@@ -172,7 +172,7 @@ public class GjenopptaBehandlingTjeneste {
     private String opprettHenleggBehandlingTask(Behandling behandling, String callId) {
         ProsessTaskData prosessTaskData = ProsessTaskData.forProsessTask(HenleggBehandlingTask.class);
         prosessTaskData.setBehandling(behandling.getSaksnummer().getVerdi(), behandling.getId());
-
+        prosessTaskData.setKorrelertGruppeRekkefølge(behandling.getSaksnummer().getVerdi());
         // unik per task da det gjelder ulike behandlinger, gjenbruker derfor ikke
         prosessTaskData.setCallId(callId + "_" + behandling.getId());
 

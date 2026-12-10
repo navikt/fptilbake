@@ -16,7 +16,7 @@ import no.nav.foreldrepenger.tilbakekreving.kravgrunnlag.queue.consumer.XmlMotta
 import no.nav.foreldrepenger.tilbakekreving.økonomixml.ØkonomiMottattXmlRepository;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskData;
 import no.nav.vedtak.felles.prosesstask.api.ProsessTaskTjeneste;
-import no.nav.vedtak.felles.prosesstask.api.TaskType;
+import no.nav.vedtak.felles.prosesstask.api.TaskAnnotering;
 
 @ApplicationScoped
 @ActivateRequestContext
@@ -43,16 +43,16 @@ public class XmlMottattObserver {
         var mottattXmlId = økonomiMottattXmlRepository.lagreMottattXml(innhold);
 
         if (innhold.contains(TaskProperties.ROOT_ELEMENT_KRAVGRUNNLAG_XML)) {
-            lagreProsesTask(mottattXmlId, TaskType.forProsessTask(LesKravgrunnlagTask.class));
+            lagreProsesTask(mottattXmlId, TaskAnnotering.forProsessTask(LesKravgrunnlagTask.class));
         } else if (innhold.contains(TaskProperties.ROOT_ELEMENT_KRAV_VEDTAK_STATUS_XML)) {
-            lagreProsesTask(mottattXmlId, TaskType.forProsessTask(LesKravvedtakStatusTask.class));
+            lagreProsesTask(mottattXmlId, TaskAnnotering.forProsessTask(LesKravvedtakStatusTask.class));
         } else {
             LOG.error("Mottok XML som ikke ble forstått, mottattXmlId={}", mottattXmlId);
         }
     }
 
-    private void lagreProsesTask(Long mottattXmlId, TaskType taskType) {
-        var lesXmlTask = ProsessTaskData.forTaskType(taskType);
+    private void lagreProsesTask(Long mottattXmlId, TaskAnnotering taskAnnotering) {
+        var lesXmlTask = ProsessTaskData.forTaskAnnotering(taskAnnotering);
         lesXmlTask.setProperty(TaskProperties.PROPERTY_MOTTATT_XML_ID, Long.toString(mottattXmlId));
         taskTjeneste.lagre(lesXmlTask);
     }
