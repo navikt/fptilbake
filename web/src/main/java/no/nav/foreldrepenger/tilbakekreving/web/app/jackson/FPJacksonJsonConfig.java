@@ -4,6 +4,7 @@ import java.net.URISyntaxException;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.Provider;
 
@@ -14,6 +15,7 @@ import no.nav.vedtak.mapper.json.DefaultJsonMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 @Provider
+@ApplicationScoped
 public class FPJacksonJsonConfig implements ContextResolver<JsonMapper> {
 
     private static final JsonMapper JSON_MAPPER = createObjectMapper();

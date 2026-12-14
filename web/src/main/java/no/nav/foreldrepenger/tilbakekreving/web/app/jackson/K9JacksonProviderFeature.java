@@ -1,5 +1,6 @@
 package no.nav.foreldrepenger.tilbakekreving.web.app.jackson;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.core.Configuration;
 import jakarta.ws.rs.core.Feature;
 import jakarta.ws.rs.core.FeatureContext;
@@ -8,7 +9,7 @@ import jakarta.ws.rs.ext.MessageBodyWriter;
 
 import tools.jackson.jakarta.rs.json.JacksonJsonProvider;
 
-
+@ApplicationScoped
 public class K9JacksonProviderFeature implements Feature {
 
     @Override

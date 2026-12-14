@@ -1,15 +1,11 @@
 package no.nav.foreldrepenger.tilbakekreving.web.app.konfig;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 import jakarta.ws.rs.ApplicationPath;
 import jakarta.ws.rs.core.Application;
-
-import org.glassfish.jersey.server.ServerProperties;
 
 import io.swagger.v3.rest.integration.resources.OpenApiResource;
 import no.nav.foreldrepenger.tilbakekreving.behandlingslager.fagsak.Fagsystem;
@@ -58,17 +54,5 @@ public class ForvaltningApiConfig extends Application {
             ForvaltningAktørRestTjeneste.class,
             ForvaltningBehandlingRestTjeneste.class,
             ForvaltningKravgrunnlagRestTjeneste.class);
-    }
-
-    @Override
-    public Map<String, Object> getProperties() {
-        if (!Fagsystem.FPTILBAKE.equals(HVILKEN_TILBAKE)) {
-            return Collections.emptyMap();
-        }
-        Map<String, Object> properties = new HashMap<>();
-        // Ref Jersey doc
-        properties.put(ServerProperties.BV_SEND_ERROR_IN_RESPONSE, true);
-        properties.put(ServerProperties.PROCESSING_RESPONSE_ERRORS_ENABLED, true);
-        return properties;
     }
 }
