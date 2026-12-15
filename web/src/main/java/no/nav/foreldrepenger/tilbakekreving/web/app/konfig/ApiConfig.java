@@ -1,7 +1,6 @@
 package no.nav.foreldrepenger.tilbakekreving.web.app.konfig;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -172,10 +171,11 @@ public class ApiConfig extends Application {
 
     @Override
     public Map<String, Object> getProperties() {
-        Map<String, Object> properties = new HashMap<>();
-        // Ref Jersey doc
-        properties.put(ServerProperties.BV_SEND_ERROR_IN_RESPONSE, true);
-        properties.put(ServerProperties.PROCESSING_RESPONSE_ERRORS_ENABLED, true);
-        return properties;
+        if (Fagsystem.FPTILBAKE.equals(HVILKEN_TILBAKE)) {
+            return Map.of();
+        }
+        return Map.of(
+            ServerProperties.WADL_FEATURE_DISABLE, true,
+            ServerProperties.PROCESSING_RESPONSE_ERRORS_ENABLED, true);
     }
 }

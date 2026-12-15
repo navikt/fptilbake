@@ -8,9 +8,9 @@ import static org.mockito.Mockito.when;
 
 import jakarta.ws.rs.container.ContainerResponseContext;
 
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
 
-import org.glassfish.jersey.message.internal.HeaderUtils;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -32,7 +32,7 @@ public class CacheControlFilterTest {
         when(req.getMethod()).thenReturn("GET");
         final ContainerResponseContext res = mock(ContainerResponseContext.class);
         when(res.getStatus()).thenReturn(200);
-        final MultivaluedMap<String, Object> headers = HeaderUtils.createOutbound();
+        final MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         when(res.getHeaders()).thenReturn(headers);
 
         ccf.filter(req, res);
@@ -66,7 +66,7 @@ public class CacheControlFilterTest {
         when(req.getMethod()).thenReturn("GET");
         final ContainerResponseContext res = mock(ContainerResponseContext.class);
         when(res.getStatus()).thenReturn(500);
-        final MultivaluedMap<String, Object> headers = HeaderUtils.createOutbound();
+        final MultivaluedMap<String, Object> headers = new MultivaluedHashMap<>();
         when(res.getHeaders()).thenReturn(headers);
 
         ccf.filter(req, res);
