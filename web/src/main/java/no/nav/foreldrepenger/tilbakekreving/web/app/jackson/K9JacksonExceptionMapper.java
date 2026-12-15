@@ -1,9 +1,7 @@
 package no.nav.foreldrepenger.tilbakekreving.web.app.jackson;
 
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
-import jakarta.ws.rs.ext.Provider;
 
 import tools.jackson.core.JacksonException;
 
@@ -11,8 +9,6 @@ import no.nav.vedtak.feil.Feilkode;
 import no.nav.vedtak.log.util.LoggerUtils;
 import no.nav.vedtak.server.rest.RestServerFeilUtils;
 
-@Provider
-@ApplicationScoped
 public class K9JacksonExceptionMapper implements ExceptionMapper<JacksonException> {
 
     @Override

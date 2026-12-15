@@ -3,7 +3,6 @@ package no.nav.foreldrepenger.tilbakekreving.web.app.konfig;
 import java.util.Optional;
 
 import jakarta.annotation.Priority;
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
@@ -19,7 +18,6 @@ import no.nav.vedtak.sikkerhet.jaxrs.AuthenticationFilterDelegate;
 import no.nav.vedtak.sikkerhet.oidc.token.TokenString;
 
 @Provider
-@ApplicationScoped
 @Priority(Priorities.AUTHENTICATION)
 public class K9AuthenticationFilter implements ContainerRequestFilter, ContainerResponseFilter {
 
