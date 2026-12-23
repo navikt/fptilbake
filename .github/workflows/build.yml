@@ -37,12 +37,12 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7.0.1
-      - uses: navikt/sif-gha-workflows/.github/actions/maven/generate-openapi@v1
+      - uses: navikt/sif-gha-workflows/.github/actions/maven/generate-openapi@main
         id: generate-openapi
         with:
           readerToken: ${{ secrets.READER_TOKEN }}
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-          openapiFileName: k9/k9-tilbake.openapi.json
+          commitToken: ${{ secrets.GITHUB_TOKEN }}
+          openapiFilePath: web/src/main/resources/openapi-ts-client/k9/k9-tilbake.openapi.json
           dontCommit: 'true'
       - uses: ./.github/actions/generate-typescript-client
         id: generate-typescript
